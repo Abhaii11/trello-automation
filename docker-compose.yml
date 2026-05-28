@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  trello-automation:
+    build: .
+    container_name: trello-automation
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - TRELLO_API_KEY=${TRELLO_API_KEY}
+      - TRELLO_API_TOKEN=${TRELLO_API_TOKEN}
+      - TRELLO_BASE_URL=https://api.trello.com/1
+      - PORT=3000
+      - BATCH_DELAY_MS=100
+      - MAX_RETRIES=3
+      - RETRY_DELAY_MS=1000
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  # Optional: Add a reverse proxy (nginx) for production
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: trello-automation-proxy
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #   depends_on:
+  #     - trello-automation
+  #   restart: unless-stopped

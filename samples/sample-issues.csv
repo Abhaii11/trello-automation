@@ -1,0 +1,11 @@
+name,description,memberIds,due,labels,priority
+"Bug: Login form not responsive","The login form doesn't work on mobile devices","user1,user2","2024-06-30","bug,urgent","high"
+"Feature: Dark mode","Implement dark mode toggle for better user experience","user1","2024-07-15","feature,enhancement",""
+"Task: Database migration","Migrate from MySQL to PostgreSQL","user2,user3","2024-06-20","task","high"
+"Bug: API timeout on large queries","Fix API timeout when processing more than 10k records","user3","2024-06-25","bug,performance","medium"
+"Feature: Two-factor authentication","Add 2FA support for better security","user1,user4","2024-07-20","security,feature",""
+"Task: Update dependencies","Update all npm packages to latest stable versions","user4","2024-06-22","maintenance","low"
+"Bug: Memory leak in search module","Investigation shows 50MB memory leak in search function","user2","2024-06-18","bug,critical","high"
+"Feature: Export to PDF","Allow users to export reports to PDF format","user1,user3","2024-07-25","feature",""
+"Task: Code review automation setup","Setup automated code review with SonarQube","user4","2024-07-01","setup,devops",""
+"Bug: Email notification not sending","Transactional emails not being delivered","user2,user3","2024-06-19","bug,critical","high"

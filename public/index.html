@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trello Bulk Automation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Trello Bulk Automation</h1>
+            <p>Create hundreds of Trello cards in minutes</p>
+        </header>
+
+        <!-- Step 1: Board Configuration -->
+        <section class="step">
+            <h2>Step 1: Configure Board</h2>
+            
+            <div class="form-group">
+                <label for="boardSelect">Select Your Board:</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <select id="boardSelect" required style="flex: 1;">
+                        <option value="">Loading boards...</option>
+                    </select>
+                    <button class="btn btn-secondary" type="button" onclick="loadUserBoards()" style="white-space: nowrap;">Refresh Boards</button>
+                </div>
+                <small>Loads all boards you have access to</small>
+            </div>
+
+            <div style="text-align: center; color: #999; margin: 15px 0;">— OR —</div>
+
+            <div class="form-group">
+                <label for="boardId">Or Enter Board ID Manually:</label>
+                <input type="text" id="boardId" placeholder="e.g., 5f1234567890abcd1234567">
+                <small>Get your Board ID from the Trello board URL: trello.com/b/<strong>BOARD_ID</strong>/...</small>
+            </div>
+
+            <button class="btn btn-primary" onclick="loadBoardInfo()">Load Board Info</button>
+            
+            <div id="boardInfo" class="hidden">
+                <h3>Board Information</h3>
+                <div class="grid">
+                    <div class="card">
+                        <h4>Select Target List</h4>
+                        <select id="listId" required onchange="updateReviewSection()">
+                            <option value="">Select a list...</option>
+                        </select>
+                    </div>
+                    <div class="card">
+                        <h4>Assign Members (Optional)</h4>
+                        <div id="membersList" class="checkbox-list"></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 20px;">
+                    <h4>Board Statistics</h4>
+                    <p id="boardStats" style="color: #666; font-size: 0.9rem;"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Upload File or Paste Issues -->
+        <section class="step">
+            <h2>Step 2: Add Issues</h2>
+            
+            <!-- Tabs for File Upload vs Paste -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchUploadTab(event, 'fileTab')">📁 Upload File</button>
+                <button class="tab-btn" onclick="switchUploadTab(event, 'pasteTab')">📋 Paste Issues</button>
+            </div>
+
+            <!-- File Upload Tab -->
+            <div id="fileTab" class="tab-content active">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <h3>Drop your file here</h3>
+                    <p>Supports CSV and JSON files (up to 50MB)</p>
+                    <input type="file" id="fileInput" accept=".csv,.json" hidden>
+                    <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">Choose File</button>
+                </div>
+            </div>
+
+            <!-- Paste Issues Tab -->
+            <div id="pasteTab" class="tab-content">
+                <div class="paste-area">
+                    <h3>Paste Your Issues (one per line)</h3>
+                    <p style="color: #999; font-size: 0.9rem; margin-bottom: 10px;">Each line will become a separate Trello card</p>
+                    <textarea id="issuesTextarea" class="issues-textarea" placeholder="In Sing-Up, Email Password strength checking is missing.&#10;The terms of service and privacy policy are not aligned, and the text color is not proper.&#10;The Menu icon in the home screen and in the light screen is different&#10;In the welcome page, the auto-scrolling image size needs to be changed"></textarea>
+                    <button class="btn btn-primary" onclick="processIssuesFromText()">Process Issues</button>
+                </div>
+            </div>
+            <div id="filePreview" class="hidden">
+                <h3>File Preview</h3>
+                <div class="preview-info">
+                    <p><strong>File:</strong> <span id="fileName"></span></p>
+                    <p><strong>Total Cards:</strong> <span id="totalCards">0</span></p>
+                    <p><strong>Valid Cards:</strong> <span id="validCards">0</span></p>
+                </div>
+                <div id="previewTable" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Members Assigned</th>
+                                <th>Labels</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewBody"></tbody>
+                    </table>
+                </div>
+                <div id="errorsList" class="errors-container"></div>
+            </div>
+        </section>
+
+        <!-- Step 3: Review & Create -->
+        <section class="step">
+            <h2>Step 3: Review & Create Cards</h2>
+            <div class="review-section hidden" id="reviewSection">
+                <div class="summary">
+                    <div class="summary-item">
+                        <span class="label">Target List:</span>
+                        <span class="value" id="reviewList"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Cards to Create:</span>
+                        <span class="value" id="reviewCardCount"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Assigned Members:</span>
+                        <span class="value" id="reviewMembers"></span>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="createCards()">Create Cards</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Start Over</button>
+            </div>
+        </section>
+
+        <!-- Step 4: Progress & Results -->
+        <section class="step hidden" id="progressSection">
+            <h2>Step 4: Creation Progress</h2>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressPercentage">0%</span>
+                    <span id="progressCounter">0/0</span>
+                </div>
+            </div>
+            <div class="results-container hidden" id="resultsContainer">
+                <div class="result-card success" id="successResult">
+                    <div class="result-icon">✓</div>
+                    <div class="result-content">
+                        <h3>Successfully Created</h3>
+                        <p id="successCount">0</p>
+                    </div>
+                </div>
+                <div class="result-card error" id="errorResult">
+                    <div class="result-icon">✗</div>
+                    <div class="result-content">
+                        <h3>Failed</h3>
+                        <p id="errorCount">0</p>
+                    </div>
+                </div>
+            </div>
+            <div id="errorDetails" class="errors-container"></div>
+        </section>
+
+        <!-- Sample Data -->
+        <section class="step">
+            <h2>Sample Data Format</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(event, 'csvSample')">CSV Format</button>
+                <button class="tab-btn" onclick="switchTab(event, 'jsonSample')">JSON Format</button>
+            </div>
+            <div id="csvSample" class="tab-content active">
+                <pre><code>name,description,memberIds,due,labels,priority
+"Bug: Login form not responsive","The login form doesn't work on mobile","member1Id,member2Id","2024-06-30","bug,urgent","high"
+"Feature: Dark mode","Implement dark mode toggle","member1Id","2024-07-15","feature,enhancement",""
+"Task: Database migration","Migrate from MySQL to PostgreSQL","member2Id,member3Id","2024-06-20","task",""</code></pre>
+                <button class="btn btn-secondary" onclick="downloadSample('csv')">Download CSV Template</button>
+            </div>
+            <div id="jsonSample" class="tab-content">
+                <pre><code>[
+  {
+    "name": "Bug: Login form not responsive",
+    "description": "The login form doesn't work on mobile",
+    "memberIds": ["member1Id", "member2Id"],
+    "due": "2024-06-30",
+    "labels": ["bug", "urgent"],
+    "priority": "high"
+  },
+  {
+    "name": "Feature: Dark mode",
+    "description": "Implement dark mode toggle",
+    "memberIds": ["member1Id"],
+    "due": "2024-07-15",
+    "labels": ["feature", "enhancement"]
+  }
+]</code></pre>
+                <button class="btn btn-secondary" onclick="downloadSample('json')">Download JSON Template</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

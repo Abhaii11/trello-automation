@@ -1,0 +1,78 @@
+[
+  {
+    "name": "Bug: Login form not responsive",
+    "description": "The login form doesn't work properly on mobile devices. Button positioning is off and text input fields are too small.",
+    "memberIds": ["user1", "user2"],
+    "due": "2024-06-30",
+    "labels": ["bug", "urgent"],
+    "priority": "high"
+  },
+  {
+    "name": "Feature: Dark mode",
+    "description": "Implement dark mode toggle for better user experience, especially for nighttime usage. Should respect system preference.",
+    "memberIds": ["user1"],
+    "due": "2024-07-15",
+    "labels": ["feature", "enhancement"]
+  },
+  {
+    "name": "Task: Database migration",
+    "description": "Migrate from MySQL to PostgreSQL to improve performance and leverage advanced features.",
+    "memberIds": ["user2", "user3"],
+    "due": "2024-06-20",
+    "labels": ["task"],
+    "priority": "high"
+  },
+  {
+    "name": "Bug: API timeout on large queries",
+    "description": "API times out when processing more than 10,000 records. Need to implement pagination and caching.",
+    "memberIds": ["user3"],
+    "due": "2024-06-25",
+    "labels": ["bug", "performance"],
+    "priority": "medium"
+  },
+  {
+    "name": "Feature: Two-factor authentication",
+    "description": "Add 2FA support using Google Authenticator and SMS to enhance security.",
+    "memberIds": ["user1", "user4"],
+    "due": "2024-07-20",
+    "labels": ["security", "feature"]
+  },
+  {
+    "name": "Task: Update dependencies",
+    "description": "Update all npm packages and pip packages to latest stable versions. Check for breaking changes.",
+    "memberIds": ["user4"],
+    "due": "2024-06-22",
+    "labels": ["maintenance"],
+    "priority": "low"
+  },
+  {
+    "name": "Bug: Memory leak in search module",
+    "description": "Investigation shows approximately 50MB memory leak in the search function. Needs immediate attention.",
+    "memberIds": ["user2"],
+    "due": "2024-06-18",
+    "labels": ["bug", "critical"],
+    "priority": "high"
+  },
+  {
+    "name": "Feature: Export to PDF",
+    "description": "Allow users to export reports and data to PDF format with custom formatting options.",
+    "memberIds": ["user1", "user3"],
+    "due": "2024-07-25",
+    "labels": ["feature"]
+  },
+  {
+    "name": "Task: Code review automation setup",
+    "description": "Setup automated code review using SonarQube and integrate with CI/CD pipeline.",
+    "memberIds": ["user4"],
+    "due": "2024-07-01",
+    "labels": ["setup", "devops"]
+  },
+  {
+    "name": "Bug: Email notification not sending",
+    "description": "Transactional emails are not being delivered to users. SMTP configuration may be incorrect.",
+    "memberIds": ["user2", "user3"],
+    "due": "2024-06-19",
+    "labels": ["bug", "critical"],
+    "priority": "high"
+  }
+]
